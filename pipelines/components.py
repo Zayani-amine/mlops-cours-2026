@@ -1,14 +1,25 @@
+# Fichier : pipelines/components.py
 """Composants KFP du pipeline de scoring (Lab 2).
 
-Chaque composant tourne dans l'image « projet » PIPELINE_IMAGE et réutilise le code du Lab 1
-via pipelines/stage.py. Les imports se font DANS les fonctions (résolus dans l'image).
+Chaque composant tourne dans l'image « projet » PIPELINE_IMAGE (pipelines/Dockerfile), qui
+contient le code du Lab 1. Un composant ne recopie AUCUNE logique métier : il relie ses
+artefacts typés (Dataset, Model, Metrics) aux fichiers d'une stage de dvc.yaml, puis lance
+la même commande que DVC (python -m src.<étape>) grâce à pipelines/stage.py.
+
+Rappel KFP : seul le CODE de chaque fonction est envoyé au pod. Les imports se font donc
+DANS la fonction (ils sont résolus dans l'image) et aucune valeur par défaut d'un
+paramètre ne doit dépendre d'une constante de ce module.
 """
+
 import os
 
 from kfp import dsl
 from kfp.dsl import Artifact, ClassificationMetrics, Dataset, Input, Metrics, Model, Output
 
+# Image construite et poussée à l'étape 2.4. Nouveau code dans l'image = nouveau tag.
+# Surcharge possible à la compilation : PIPELINE_IMAGE=… python -m pipelines.scoring_pipeline
 PIPELINE_IMAGE = os.getenv("PIPELINE_IMAGE", "localhost:5001/scoring-pipeline:1.0.0")
+# Serveur MLflow du cours vu depuis un pod (DNS interne <service>.<namespace>)
 MLFLOW_URI = "http://mlflow.mlflow:5000"
 
 
@@ -25,7 +36,7 @@ def ingest_data(raw_data: Output[Dataset]) -> None:
     run_stage("src.download", outputs={cfg.raw_path: raw_data.path})
     raw_data.metadata["dataset"] = cfg.name
     raw_data.metadata["rows"] = len(pd.read_csv(raw_data.path))
-    raw_data.metadata["md5"] = file_md5(raw_data.path)
+    raw_data.metadata["md5"] = file_md5(raw_data.path)  # le même hash que dans dvc.lock
 
 
 @dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
@@ -34,7 +45,7 @@ def validate_data(
     report: Output[Artifact],
     checks: Output[Metrics],
 ) -> None:
-    """Gate : un contrôle en échec fait échouer le step."""
+    """Gate : python -m src.validate_data ; un contrôle en échec fait échouer le step."""
     import json
     from pathlib import Path
 
@@ -46,7 +57,7 @@ def validate_data(
     run_stage(
         "src.validate_data",
         inputs={cfg.raw_path: raw_data.path},
-        outputs={str(REPORT_JSON): report.path},
+        outputs={str(REPORT_JSON): report.path},  # reports/validation.json
     )
     summary = json.loads(Path(report.path).read_text())
     for name in ("n_checks", "n_failed", "rows", "positive_rate"):
@@ -59,7 +70,7 @@ def prepare_features(
     train_data: Output[Dataset],
     test_data: Output[Dataset],
 ) -> None:
-    """Stage « prepare » : split stratifié décrit par dataset.yaml."""
+    """Stage « prepare » : python -m src.prepare (split stratifié décrit par dataset.yaml)."""
     import pandas as pd
 
     from pipelines.stage import run_stage
@@ -94,7 +105,7 @@ def train_model(
     mlflow_uri: str,
     kfp_run_id: str,
 ) -> str:
-    """Stage « train » : renvoie l'identifiant du run MLflow."""
+    """Stage « train » : python -m src.train ; renvoie l'identifiant du run MLflow."""
     from mlflow import MlflowClient
     from mlflow.models import Model as MlflowModel
 
@@ -108,13 +119,15 @@ def train_model(
         args=["--model", model_type, "--C", C, "--class_weight", class_weight,
               "--n_estimators", n_estimators, "--max_depth", max_depth,
               "--learning_rate", learning_rate, "--random_state", random_state],
+        # le fichier brut sert au tag data_md5 (le même hash que dans dvc.lock)
         inputs={cfg.raw_path: raw_data.path, str(TRAIN_CSV): train_data.path,
                 str(TEST_CSV): test_data.path},
         outputs={str(MODEL_DIR): model.path},
         env={"MLFLOW_TRACKING_URI": mlflow_uri, "LAUNCHED_BY": "kfp"},
     )  # fmt: skip
-    metadata = MlflowModel.load(model.path).metadata
+    metadata = MlflowModel.load(model.path).metadata  # écrites par src/train.py
     run_id = metadata["mlflow_run_id"]
+    # Lineage : depuis le run MLflow, on retrouve le run KFP qui l'a produit
     MlflowClient(mlflow_uri).set_tag(run_id, "kfp_run_id", kfp_run_id)
     model.metadata["mlflow_run_id"] = run_id
     model.metadata["model_type"] = model_type
@@ -132,7 +145,7 @@ def evaluate_model(
     run_id: str,
     mlflow_uri: str,
 ) -> float:
-    """Stage « evaluate » : métriques dans l'UI KFP et MLflow."""
+    """Stage « evaluate » : python -m src.evaluate ; métriques dans l'UI KFP et MLflow."""
     import json
     from pathlib import Path
 
@@ -148,26 +161,27 @@ def evaluate_model(
     run_stage(
         "src.evaluate",
         inputs={str(MODEL_DIR): model.path, str(TEST_CSV): test_data.path},
-        outputs={str(METRICS_JSON): report.path},
+        outputs={str(METRICS_JSON): report.path},  # reports/metrics.json
     )
     results = json.loads(Path(report.path).read_text())
     for name, value in results.items():
         if isinstance(value, int | float):
             metrics.log_metric(name, value)
 
+    # Matrice de confusion au seuil de décision, avec les libellés réels de la cible
     positive = str(cfg.positive_class)
     others = sorted(set(pd.read_csv(test_data.path)[cfg.target].astype(str)) - {positive})
     negative = others[0] if len(others) == 1 else f"non {positive}"
     c = results["confusion"]
     confusion.log_confusion_matrix([negative, positive], [[c["tn"], c["fp"]], [c["fn"], c["tp"]]])
-
+    # Le même rapport que reports/metrics.json de DVC, rangé avec le run MLflow
     MlflowClient(mlflow_uri).log_dict(run_id, results, str(METRICS_JSON))
     return float(results[cfg.primary_metric])
 
 
 @dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
 def register_model(run_id: str, mlflow_uri: str) -> str:
-    """@challenger toujours, @champion si métrique ≥ seuil."""
+    """python -m src.promote --run-id : @challenger toujours, @champion si métrique ≥ seuil."""
     from mlflow import MlflowClient
 
     from pipelines.stage import run_stage

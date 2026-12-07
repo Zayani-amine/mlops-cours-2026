@@ -90,13 +90,7 @@ external-secrets: ## Lab 8 — External Secrets Operator
 	./infra/external-secrets/install.sh
 
 # --- Raccourcis ---------------------------------------------------------------------
-.PHONY: kfp-ui pipeline-image pf-monitoring
-kfp-ui: ## Lab 2 — UI/API Kubeflow Pipelines sur http://localhost:8080 (arrière-plan)
-	mkdir -p $(PF_LOG)
-	pkill -f "port-forward svc/ml-pipeline-ui 8080" || true
-	nohup kubectl --context $(KCTX) -n kubeflow port-forward svc/ml-pipeline-ui 8080:80 \
-	  >$(PF_LOG)/kfp-ui.log 2>&1 &
-	sleep 2 && echo "KFP UI -> http://localhost:8080"
+.PHONY: pipeline-image pf-monitoring
 
 pipeline-image: ## Lab 2+ — construit et pousse l'image du pipeline (tag de pipelines/components.py)
 	test -f pipelines/Dockerfile || { echo "pipelines/Dockerfile absent (Lab 2, étape 2)"; exit 1; }
@@ -133,3 +127,24 @@ pdf: ## Régénère les PDF des énoncés et du syllabus dans dist/pdf
 down: pf-stop ## Supprime le cluster (ATTENTION : données S3 et MLflow perdues)
 	kind delete cluster --name $(KIND_CLUSTER_NAME)
 	docker rm -f $(REGISTRY_NAME) || true
+
+KFP_PORT ?= 8080
+KFP_DIR  := /tmp/mlops-port-forward
+KFP_PID  := $(KFP_DIR)/kfp-ui.pid
+KFP_LOG  := $(KFP_DIR)/kfp-ui.log
+
+.PHONY: kfp-ui kfp-ui-stop
+
+kfp-ui-stop:
+	@if [ -f $(KFP_PID) ]; then kill $$(cat $(KFP_PID)) 2>/dev/null || true; rm -f $(KFP_PID); fi
+
+kfp-ui: kfp-ui-stop
+	@mkdir -p $(KFP_DIR)
+	@if ss -ltn | grep -q ":$(KFP_PORT) "; then \
+	  echo "Port $(KFP_PORT) is already in use. Try: make kfp-ui KFP_PORT=<other>"; exit 1; fi
+	@nohup kubectl --context kind-mlops-lab -n kubeflow port-forward svc/ml-pipeline-ui $(KFP_PORT):80 \
+	  >$(KFP_LOG) 2>&1 & echo $$! > $(KFP_PID)
+	@for i in $$(seq 1 15); do \
+	  curl -fs -o /dev/null http://localhost:$(KFP_PORT)/ && { echo "KFP UI -> http://localhost:$(KFP_PORT)"; exit 0; }; \
+	  sleep 1; done; \
+	echo "Port-forward failed, see $(KFP_LOG)"; cat $(KFP_LOG); exit 1

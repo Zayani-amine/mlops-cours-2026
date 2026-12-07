@@ -1,3 +1,4 @@
+# Fichier : src/validate_data.py
 """Valide un fichier de données brutes contre le contrat dataset.yaml.
 
 Gate du pipeline (Lab 2) : si un contrôle échoue, le script sort avec le code 1 et
@@ -6,10 +7,11 @@ sont des contrôles de schéma simples, tous déduits de dataset.yaml (aucun nom
 en dur). Le Lab 3 les remplacera par une suite Great Expectations, sans changer
 l'interface :
 
-    python -m src.validate_data [fichier.csv]   (défaut : raw_path de dataset.yaml)
+    python -m src.validate_data [fichier.csv]      (défaut : raw_path de dataset.yaml)
 
 Sortie : un résumé JSON sur la sortie standard et dans reports/validation.json.
 """
+
 import argparse
 import json
 import sys
@@ -29,7 +31,6 @@ def run_checks(cfg: DatasetConfig, df: pd.DataFrame) -> dict[str, bool]:
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return {"colonnes_du_contrat": False}  # inutile d'aller plus loin
-
     target = df[cfg.target]
     classes = set(target.dropna().astype(str))
     return {
@@ -55,7 +56,6 @@ def main() -> int:
     checks = run_checks(cfg, df)
     failed = [name for name, ok in checks.items() if not ok]
     has_target = cfg.target in df.columns and len(df) > 0
-
     summary = {
         "success": not failed,
         "n_checks": len(checks),

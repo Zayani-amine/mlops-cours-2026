@@ -1,3 +1,4 @@
+# Fichier : pipelines/stage.py
 """Exécute une étape du projet (python -m src.<étape>) pour un orchestrateur.
 
 Une étape = une stage de dvc.yaml : des entrées (deps), une commande, des sorties (outs).
@@ -11,6 +12,7 @@ ou Airflow. Ce module est copié dans l'image du pipeline (pipelines/Dockerfile)
   recopie l'arborescence du run depuis/vers S3 ; --xcom publie les petites valeurs utiles
   aux tasks suivantes (run MLflow, métriques).
 """
+
 from __future__ import annotations
 
 import argparse

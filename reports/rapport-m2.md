@@ -1,28 +1,77 @@
-# Rapport comparatif M2 : Kubeflow Pipelines vs Airflow
+# Rapport comparatif — Kubeflow Pipelines vs Airflow (Lab 2)
 
-## Contexte
-Nous avons migré le pipeline DVC du Lab 1 (dataset german-credit, 1000 lignes, cible good/bad, 30 % de classe bad) vers deux orchestrateurs : un pipeline Kubeflow Pipelines à 6 steps (ingest, validate, prepare, train, evaluate, register) et un DAG Airflow équivalent. Les deux exécutent le même code, grâce à l'image projet scoring-pipeline:1.0.0 avec un pod par step, et alimentent la même expérience MLflow, avec les tags launched_by=kfp et launched_by=airflow. Le gate de validation arrête le pipeline avant l'entraînement si les données ne respectent pas dataset.yaml.
+**Binôme :** Zayani-amine (solo) · **Date :** 2 novembre 2026 ·
+**Machine :** Windows 11 + WSL2 Ubuntu, 16 Go de RAM ·
+**Dataset :** german-credit (1 000 lignes, 30 % de mauvais payeurs)
 
-## Résultats quantitatifs
-| Dimension | KFP | Airflow |
+## 1. Contexte
+
+Ce rapport compare deux orchestrateurs sur le même pipeline de scoring de crédit. Le
+pipeline comporte six étapes : ingest, validate, prepare, train, evaluate et register.
+Le dataset German Credit contient 1 000 lignes et 30 % de mauvais payeurs, avec un split
+stratifié 800/200 décrit dans `dataset.yaml`. Les étapes tournent dans le cluster kind :
+pods Kubeflow Pipelines dans le namespace `kubeflow`, pods Kubernetes du
+KubernetesPodOperator dans le namespace `airflow`. Les deux orchestrateurs utilisent la
+même image `localhost:5001/scoring-pipeline:1.0.0`, qui embarque le code du Lab 1
+(`src/`), `pipelines/stage.py` et le contrat `dataset.yaml`. Aucune logique métier n'est
+recopiée : chaque composant KFP et chaque task Airflow relance les mêmes commandes
+`python -m src.*` que DVC. Les deux écrivent dans l'expérience MLflow `scoring`, avec les
+tags `launched_by=kfp` et `launched_by=airflow`, et enregistrent une version de
+`scoring-model`.
+
+## 2. Résultats quantitatifs
+
+| Mesure | KFP | Airflow |
 |---|---|---|
-| Installation | 10 min (make kfp) | 5 min (Docker Compose) |
-| Run complet | 3 min 46 s | 1 min |
-| Run relancé (cache) | 2 min 52 s (steps data en cache) | non applicable (pas de cache) |
-| Lignes de code | 263 (components.py + pipeline) | 67 (scoring_dag.py) |
-| Mémoire | environ 4,7 Gio pour les 3 nœuds kind, qui hébergent aussi MLflow et S3 | environ 1,9 Gio pour 7 conteneurs |
+| Installation de zéro (min) | environ 8 | environ 5 |
+| Temps jusqu'au premier run réussi (min) | environ 15 | environ 8 |
+| Durée d'un run complet (min) | 4 min 48 s (premier), 2 min 11 s (cache) | 2 min 43 s (exécution effective) |
+| Relance avec les mêmes paramètres (min) | 2 min 11 s (trois steps en cache) | environ 2 min 43 s (aucun cache) |
+| Hot-reload : modifier un step (min) | environ 0,2 (recompiler) | environ 0,5 (rescan du DAG) |
+| Lignes de code propres à l'orchestrateur | 194 (`components.py`) + 90 (`scoring_pipeline.py`) | 71 (`scoring_dag.py`) |
+| Mémoire consommée par l'outil (Go) | non mesurée | non mesurée |
+| Version de `scoring-model` produite | v6 et v7 | v8 |
 
-Le gain du cache KFP est modeste (environ 24 %), car le train, l'évaluation et l'enregistrement sont toujours ré-exécutés : le cache est désactivé sur le train pour produire un nouveau run MLflow à chaque fois.
+Le second run KFP illustre le cache : les trois étapes data sont servies depuis le cache
+et seul le train est réexécuté, ce qui divise la durée par deux environ. Airflow ne
+dispose pas de cache natif : chaque task republie son dossier de travail sur S3.
 
-## Analyse qualitative
-**Developer experience.** KFP impose des composants typés et une compilation en YAML : c'est plus verbeux (263 lignes contre 67), mais les entrées et sorties sont explicites, et l'interface montre les artefacts, les métriques et la matrice de confusion sans effort. Airflow est plus rapide à écrire, puisqu'un DAG est un fichier Python rechargé automatiquement, mais il ne transporte aucun fichier : il a fallu passer par un dossier de travail S3 et par XCom pour les petites valeurs. Dans les deux cas, modifier le code de src/ impose de reconstruire l'image sous un nouveau tag.
+## 3. Analyse qualitative
 
-**Scaling.** Dans KFP, chaque step est un pod et le parallélisme est natif. Le cache évite de recalculer les étapes de données pendant le tuning d'hyper-paramètres. Airflow parallélise aussi les tasks, mais demande davantage de composants (scheduler, worker, base de données, Redis) et n'offre pas de cache d'artefacts. Le run Airflow est plus court que celui de KFP, car il n'a ni pods driver ni transfert d'artefacts par SeaweedFS à chaque étape : KFP paie ce surcoût pour obtenir des artefacts typés et du lineage.
+### Developer experience
 
-**Debugging.** Dans KFP, le lineage est visible en un clic, de l'artefact jusqu'au step qui l'a produit. Dans Airflow, on lit les logs de la task et on parcourt le préfixe S3 du run. Un de nos runs Airflow est resté longtemps en file d'attente parce que l'API server ne démarrait pas (port 8081 bloqué par Windows) : avec Airflow en Docker Compose hors du cluster, la disponibilité des conteneurs et des ports conditionne l'exécution, alors que sous KFP tout vit dans le cluster. Le gate de validation échoue proprement dans les deux outils grâce au code retour non nul de src.validate_data.
+KFP est plus agréable pour du ML : composants Python décorés, artefacts typés (Dataset,
+Model, Metrics, ClassificationMetrics), compilation locale et test hors cluster en une
+trentaine de secondes avec `kfp.local`. Airflow demande plus de code pour le même
+résultat : le KubernetesPodOperator est verbeux, les fichiers doivent transiter par S3 via
+`pipelines/stage.py`, et seules de petites valeurs passent par XCom.
 
-## Recommandation
-Nous choisirions KFP pour des pipelines centrés sur le ML, avec des artefacts volumineux, du tuning fréquent et un besoin de lineage, à condition de disposer d'un cluster Kubernetes et d'une équipe prête à maintenir des images versionnées. Nous choisirions Airflow pour des workflows de données hétérogènes et planifiés (ETL, déclencheurs externes), dans une équipe qui l'exploite déjà, en veillant à externaliser les fichiers sur S3 et à ne passer que de petites valeurs par XCom.
+### Scaling
 
-## Limites de la comparaison
-Ce lab utilise un petit dataset de 1000 lignes sur un cluster kind local, sans montée en charge réelle. Nous n'avons pas testé KFP sur un cluster managé, ni Airflow avec le KubernetesExecutor ou déployé sur Kubernetes. Les mesures de mémoire ne sont pas strictement comparables, car les nœuds kind hébergent aussi MLflow et S3. Les temps dépendent de la machine et du téléchargement initial des images, et ils ne disent rien du coût d'exploitation à long terme.
+KFP crée un pod par step et gère nativement le parallélisme et le cache par hash. Airflow
+avec Celery et le KPO lance aussi un pod par task, mais le parallélisme dépend des workers
+et de la file, et la gestion des ressources reste déclarative dans chaque opérateur.
+
+### Debugging
+
+L'UI KFP montre en un clic les entrées et sorties de chaque step, les logs et la matrice de
+confusion. Airflow affiche bien les logs par task et les XCom, mais le lineage des fichiers
+se retrouve en parcourant le préfixe S3 du run.
+
+## 4. Recommandation
+
+Je choisirais KFP lorsque le cœur du produit est le cycle de vie du modèle : artefacts,
+lineage, cache, comparaison d'hyper-paramètres et registry. Je choisirais Airflow lorsque
+l'entreprise possède déjà une plateforme data Airflow, que le pipeline orchestre beaucoup
+de systèmes hétérogènes (ETL, API, bases) ou que l'équipe maîtrise déjà Airflow. Dans les
+deux cas, il faut une image versionnée par changement de code, des ressources et des
+timeouts explicites, et un stockage partagé pour les données.
+
+## 5. Limites de la comparaison
+
+Cette comparaison porte sur un seul petit dataset (1 000 lignes), un seul modèle et un
+cluster kind local. Je n'ai pas testé KFP sur GKE ou EKS, ni le KubernetesExecutor
+d'Airflow, ni le coût réel, ni une montée en charge avec plusieurs entraînements en
+parallèle. Le temps Airflow exclut l'incident de démarrage du worker, qui a bloqué le
+premier run pendant environ dix-huit minutes ; le port 8081, interdit par Windows, a été
+remplacé par 8082 pour l'UI.
