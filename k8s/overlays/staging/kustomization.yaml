@@ -8,7 +8,7 @@ resources:
 images:
   - name: scoring-api
     newName: ghcr.io/zayani-amine/mlops-cours-2026/scoring-api
-    newTag: "2.1.5"
+    newTag: "2.1.6"
 patches:
   - target:
       kind: InferenceService
