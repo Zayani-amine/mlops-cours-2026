@@ -1,0 +1,34 @@
+Downloading artifacts:   0%|          | 0/7 [00:00<?, ?it/s]Downloading artifacts:  14%|█▍        | 1/7 [00:00<00:00, 13.10it/s]Downloading artifacts:  29%|██▊       | 2/7 [00:00<00:00, 25.91it/s]Downloading artifacts:  43%|████▎     | 3/7 [00:00<00:00, 38.40it/s]Downloading artifacts:  57%|█████▋    | 4/7 [00:00<00:00, 46.48it/s]Downloading artifacts:  71%|███████▏  | 5/7 [00:00<00:00, 57.51it/s]Downloading artifacts:  86%|████████▌ | 6/7 [00:00<00:00, 68.25it/s]Downloading artifacts: 100%|██████████| 7/7 [00:00<00:00, 70.39it/s]Downloading artifacts: 100%|██████████| 7/7 [00:00<00:00, 70.27it/s]
+Champion v16 · seuil 0.318 · coût de référence 105
+
+=== Attribut sensible : age ===
+                             coût    Δcoût refus DP diff ratio acc. EO diff attribut en prod
+champion                      105    +0.0%   56%   0.139       0.71   0.083              oui
+sans_attribut                 111    +5.7%   64%   0.154       0.60   0.094              non
+threshold_optimizer_accuracy  248  +136.2%    7%   0.009       0.99   0.114              oui
+threshold_optimizer_cout      123   +17.1%   64%   0.005       0.99   0.125              oui
+exponentiated_gradient        116   +10.5%   64%   0.065       0.83   0.118              non
+Proxy : le groupe se devine sans la colonne avec une AUC de 0.77
+        variables les plus révélatrices : housing (0.69), personal_status (0.67), employment (0.63)
+
+=== Attribut sensible : personal_status ===
+                             coût   Δcoût refus DP diff ratio acc. EO diff attribut en prod
+champion                      105   +0.0%   56%   0.239       0.55   0.333              oui
+sans_attribut                 119  +13.3%   68%   0.172       0.49   0.389              non
+threshold_optimizer_accuracy  157  +49.5%   28%   0.194       0.74   0.500              oui
+threshold_optimizer_cout      109   +3.8%   72%   0.057       0.79   0.333              oui
+exponentiated_gradient        118  +12.4%   65%   0.140       0.64   0.333              non
+Proxy : le groupe se devine sans la colonne avec une AUC de 0.71
+        variables les plus révélatrices : age (0.64), housing (0.61), employment (0.61)
+
+=== Attribut sensible : foreign_worker ===
+                             coût   Δcoût refus DP diff ratio acc. EO diff attribut en prod
+champion                      105   +0.0%   56%   0.229       0.66   0.237              oui
+sans_attribut                 107   +1.9%   62%   0.129       0.74   0.119              non
+threshold_optimizer_accuracy  183  +74.3%   20%   0.029       0.96   0.576              oui
+threshold_optimizer_cout      112   +6.7%   59%   0.093       0.81   0.153              oui
+exponentiated_gradient        110   +4.8%   64%   0.144       0.71   0.141              non
+Proxy : le groupe se devine sans la colonne avec une AUC de 0.78
+        variables les plus révélatrices : duration (0.77), property_magnitude (0.67), purpose (0.67)
+
+-> reports/fairness_mitigated.json

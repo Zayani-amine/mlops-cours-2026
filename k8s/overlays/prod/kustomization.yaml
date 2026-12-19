@@ -12,3 +12,11 @@ images:
     newTag: "2.1.5"
 patches:
   - path: canary.yaml
+  # Lab 8 : identité minimale de l'API (ServiceAccount de k8s/rbac-scoring.yaml).
+  - target:
+      kind: InferenceService
+      name: scoring-model
+    patch: |-
+      - op: add
+        path: /spec/predictor/serviceAccountName
+        value: scoring-sa

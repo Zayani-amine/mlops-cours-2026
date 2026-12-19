@@ -1,0 +1,207 @@
+{
+  "model_version": "16",
+  "decision_threshold": 0.3182,
+  "attributes": {
+    "age": {
+      "proxy": {
+        "auc": 0.77167325428195,
+        "top_proxies": {
+          "housing": 0.686034255599473,
+          "personal_status": 0.6714097496706192,
+          "employment": 0.6339920948616602
+        }
+      },
+      "strategies": {
+        "champion": {
+          "business_cost": 105.0,
+          "cost_change": 0.0,
+          "refusal_rate": 0.555,
+          "demographic_parity_difference": 0.13871635610766042,
+          "demographic_parity_ratio": 0.7919254658385093,
+          "acceptance_rate_ratio": 0.706140350877193,
+          "equalized_odds_difference": 0.08333333333333331,
+          "false_positive_rate_difference": 0.08333333333333331,
+          "uses_attribute_at_prediction": true
+        },
+        "sans_attribut": {
+          "business_cost": 111.0,
+          "cost_change": 0.05714285714285716,
+          "refusal_rate": 0.645,
+          "demographic_parity_difference": 0.15432393693263258,
+          "demographic_parity_ratio": 0.7993788819875777,
+          "acceptance_rate_ratio": 0.5992555831265509,
+          "equalized_odds_difference": 0.09370988446726569,
+          "false_positive_rate_difference": 0.06666666666666665,
+          "uses_attribute_at_prediction": false
+        },
+        "threshold_optimizer_accuracy": {
+          "business_cost": 248.0,
+          "cost_change": 1.361904761904762,
+          "refusal_rate": 0.07,
+          "demographic_parity_difference": 0.008600095556617296,
+          "demographic_parity_ratio": 0.8881987577639752,
+          "acceptance_rate_ratio": 0.9907692307692308,
+          "equalized_odds_difference": 0.11424903722721438,
+          "false_positive_rate_difference": 0.03333333333333334,
+          "uses_attribute_at_prediction": true
+        },
+        "threshold_optimizer_cout": {
+          "business_cost": 123.0,
+          "cost_change": 0.17142857142857149,
+          "refusal_rate": 0.645,
+          "demographic_parity_difference": 0.004937091893613577,
+          "demographic_parity_ratio": 0.9923570019723866,
+          "acceptance_rate_ratio": 0.9862466725820763,
+          "equalized_odds_difference": 0.12499999999999994,
+          "false_positive_rate_difference": 0.12499999999999994,
+          "uses_attribute_at_prediction": true
+        },
+        "exponentiated_gradient": {
+          "business_cost": 116.0,
+          "cost_change": 0.10476190476190483,
+          "refusal_rate": 0.64,
+          "demographic_parity_difference": 0.06497849976110848,
+          "demographic_parity_ratio": 0.9061421670117322,
+          "acceptance_rate_ratio": 0.8256410256410257,
+          "equalized_odds_difference": 0.11810012836970474,
+          "false_positive_rate_difference": 0.10833333333333334,
+          "uses_attribute_at_prediction": false
+        }
+      }
+    },
+    "personal_status": {
+      "proxy": {
+        "auc": 0.7066289842850708,
+        "top_proxies": {
+          "age": 0.6414255498634012,
+          "housing": 0.6102308795487577,
+          "employment": 0.6056009631538126
+        }
+      },
+      "strategies": {
+        "champion": {
+          "business_cost": 105.0,
+          "cost_change": 0.0,
+          "refusal_rate": 0.555,
+          "demographic_parity_difference": 0.23881633787163103,
+          "demographic_parity_ratio": 0.6612140323216397,
+          "acceptance_rate_ratio": 0.5526932084309133,
+          "equalized_odds_difference": 0.33333333333333337,
+          "false_positive_rate_difference": 0.25203252032520324,
+          "uses_attribute_at_prediction": true
+        },
+        "sans_attribut": {
+          "business_cost": 119.0,
+          "cost_change": 0.1333333333333333,
+          "refusal_rate": 0.685,
+          "demographic_parity_difference": 0.17231638418079098,
+          "demographic_parity_ratio": 0.7932203389830508,
+          "acceptance_rate_ratio": 0.49166666666666664,
+          "equalized_odds_difference": 0.38888888888888884,
+          "false_positive_rate_difference": 0.38888888888888884,
+          "uses_attribute_at_prediction": false
+        },
+        "threshold_optimizer_accuracy": {
+          "business_cost": 157.0,
+          "cost_change": 0.49523809523809526,
+          "refusal_rate": 0.275,
+          "demographic_parity_difference": 0.19444444444444442,
+          "demographic_parity_ratio": 0.5625,
+          "acceptance_rate_ratio": 0.7407407407407408,
+          "equalized_odds_difference": 0.5,
+          "false_positive_rate_difference": 0.06746031746031747,
+          "uses_attribute_at_prediction": true
+        },
+        "threshold_optimizer_cout": {
+          "business_cost": 109.0,
+          "cost_change": 0.03809523809523818,
+          "refusal_rate": 0.725,
+          "demographic_parity_difference": 0.057438794726930364,
+          "demographic_parity_ratio": 0.9261501210653752,
+          "acceptance_rate_ratio": 0.7946127946127947,
+          "equalized_odds_difference": 0.33333333333333337,
+          "false_positive_rate_difference": 0.1680216802168022,
+          "uses_attribute_at_prediction": true
+        },
+        "exponentiated_gradient": {
+          "business_cost": 118.0,
+          "cost_change": 0.12380952380952381,
+          "refusal_rate": 0.65,
+          "demographic_parity_difference": 0.13983050847457623,
+          "demographic_parity_ratio": 0.8135593220338984,
+          "acceptance_rate_ratio": 0.6413043478260869,
+          "equalized_odds_difference": 0.33333333333333337,
+          "false_positive_rate_difference": 0.2777777777777778,
+          "uses_attribute_at_prediction": false
+        }
+      }
+    },
+    "foreign_worker": {
+      "proxy": {
+        "auc": 0.7809736015618368,
+        "top_proxies": {
+          "duration": 0.7650093370681607,
+          "property_magnitude": 0.6739920210508445,
+          "purpose": 0.6736779560308973
+        }
+      },
+      "strategies": {
+        "champion": {
+          "business_cost": 105.0,
+          "cost_change": 0.0,
+          "refusal_rate": 0.555,
+          "demographic_parity_difference": 0.22852233676975947,
+          "demographic_parity_ratio": 0.5932721712538226,
+          "acceptance_rate_ratio": 0.6572164948453608,
+          "equalized_odds_difference": 0.23703703703703705,
+          "false_positive_rate_difference": 0.23703703703703705,
+          "uses_attribute_at_prediction": true
+        },
+        "sans_attribut": {
+          "business_cost": 107.0,
+          "cost_change": 0.01904761904761898,
+          "refusal_rate": 0.625,
+          "demographic_parity_difference": 0.12886597938144329,
+          "demographic_parity_ratio": 0.7950819672131147,
+          "acceptance_rate_ratio": 0.7422680412371134,
+          "equalized_odds_difference": 0.11864406779661019,
+          "false_positive_rate_difference": 0.11851851851851847,
+          "uses_attribute_at_prediction": false
+        },
+        "threshold_optimizer_accuracy": {
+          "business_cost": 183.0,
+          "cost_change": 0.7428571428571429,
+          "refusal_rate": 0.195,
+          "demographic_parity_difference": 0.029209621993127155,
+          "demographic_parity_ratio": 0.8508771929824561,
+          "acceptance_rate_ratio": 0.9649484536082474,
+          "equalized_odds_difference": 0.576271186440678,
+          "false_positive_rate_difference": 0.0962962962962963,
+          "uses_attribute_at_prediction": true
+        },
+        "threshold_optimizer_cout": {
+          "business_cost": 112.0,
+          "cost_change": 0.06666666666666665,
+          "refusal_rate": 0.59,
+          "demographic_parity_difference": 0.09278350515463918,
+          "demographic_parity_ratio": 0.8434782608695652,
+          "acceptance_rate_ratio": 0.8144329896907216,
+          "equalized_odds_difference": 0.15254237288135597,
+          "false_positive_rate_difference": 0.08148148148148143,
+          "uses_attribute_at_prediction": true
+        },
+        "exponentiated_gradient": {
+          "business_cost": 110.0,
+          "cost_change": 0.04761904761904767,
+          "refusal_rate": 0.64,
+          "demographic_parity_difference": 0.14432989690721654,
+          "demographic_parity_ratio": 0.7759999999999999,
+          "acceptance_rate_ratio": 0.711340206185567,
+          "equalized_odds_difference": 0.14074074074074072,
+          "false_positive_rate_difference": 0.14074074074074072,
+          "uses_attribute_at_prediction": false
+        }
+      }
+    }
+  }
+}
