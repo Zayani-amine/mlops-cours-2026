@@ -3,6 +3,14 @@
 # PodMonitor / ServiceMonitor / PrometheusRule du cluster.
 prometheus:
   prometheusSpec:
+    # Images non distroless : sur ce cluster de TP, les layers distroless ont ete corrompus
+    # par des téléchargements interrompus (exec format error).
+    image:
+      registry: quay.io
+      repository: prometheus/prometheus
+      tag: v3.15.0
+      sha: ""
+      pullPolicy: IfNotPresent
     retention: 24h
     resources:
       requests: {cpu: 200m, memory: 512Mi}
@@ -11,6 +19,9 @@ prometheus:
     podMonitorSelectorNilUsesHelmValues: false
     ruleSelectorNilUsesHelmValues: false
 grafana:
+  image:
+    repository: grafana/grafana
+    tag: "13.2.3"
   adminPassword: admin
   additionalDataSources:
     - name: Loki
