@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 from kfp import compiler, dsl, kubernetes
-from kfp.dsl import Artifact, Dataset, HTML, Input, Markdown, Metrics, Output
+from kfp.dsl import HTML, Artifact, Dataset, Input, Markdown, Metrics, Output
 
 from pipelines.components import (
     MLFLOW_URI,
