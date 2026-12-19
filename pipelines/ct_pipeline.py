@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 from kfp import compiler, dsl, kubernetes
-from kfp.dsl import Dataset, Input, Markdown, Metrics, Output
+from kfp.dsl import Artifact, Dataset, HTML, Input, Markdown, Metrics, Output
 
 from pipelines.components import (
     MLFLOW_URI,
@@ -20,10 +20,52 @@ from pipelines.components import (
     evaluate_model,
     prepare_features,
     train_model,
-    validate_data,
 )
 
 TRAIN = yaml.safe_load(Path("params.yaml").read_text(encoding="utf-8"))["train"]
+
+
+@dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
+def validate_data(
+    raw_data: Input[Dataset],
+    report: Output[Artifact],
+    html: Output[HTML],
+    checks: Output[Metrics],
+) -> None:
+    """Contrôle de schéma du lot récent (CT) : la dérive est la RAISON du ré-entraînement.
+
+    La gate Great Expectations du Lab 1/3 reste dans le pipeline d'entraînement normal ; ici,
+    le lot est volontairement décalé, on vérifie seulement qu'il est exploitable.
+    """
+    import json
+    from pathlib import Path
+
+    import pandas as pd
+
+    from src.dataset_config import load_config
+
+    cfg = load_config()
+    df = pd.read_csv(raw_data.path)
+    missing = [c for c in cfg.features if c not in df.columns]
+    summary = {
+        "success": not missing and len(df) > 0,
+        "n_checks": len(cfg.features) + 1,
+        "n_failed": len(missing) + (0 if len(df) > 0 else 1),
+        "failed": missing,
+        "rows": len(df),
+        "suite": "ct-schema",
+    }
+    Path(report.path).write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    Path(html.path).write_text(
+        "<html><body><h1>CT — contrôle de schéma</h1><pre>"
+        + json.dumps(summary, indent=2)
+        + "</pre></body></html>",
+        encoding="utf-8",
+    )
+    for name in ("n_checks", "n_failed", "rows"):
+        checks.log_metric(name, summary[name])
+    if not summary["success"]:
+        raise SystemExit(f"lot récent invalide : {summary}")
 
 
 @dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
