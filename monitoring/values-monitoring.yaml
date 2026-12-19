@@ -1,0 +1,43 @@
+# Values de kube-prometheus-stack 91.9.0 pour le cluster kind du cours :
+# pas de persistance, ressources réduites, et Prometheus qui découvre TOUS les
+# PodMonitor / ServiceMonitor / PrometheusRule du cluster.
+prometheus:
+  prometheusSpec:
+    retention: 24h
+    resources:
+      requests: {cpu: 200m, memory: 512Mi}
+      limits: {cpu: "1", memory: 1Gi}
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+grafana:
+  adminPassword: admin
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoring:3100
+      jsonData:
+        maxLines: 1000
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 384Mi}
+alertmanager:
+  alertmanagerSpec:
+    alertmanagerConfigMatcherStrategy:
+      type: None
+    resources:
+      requests: {memory: 64Mi}
+      limits: {memory: 128Mi}
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+prometheus-node-exporter:
+  hostRootFsMount:
+    enabled: false
