@@ -4,6 +4,10 @@
 - Date : 2026-12-19
 - Décideur : Zayani-amine
 
+## Decision
+
+Voir le contexte et le choix ci-dessous.
+
 ## Contexte
 
 Le Secret S3 était créé à la main depuis `.env` : aucune traçabilité, rotation impossible,

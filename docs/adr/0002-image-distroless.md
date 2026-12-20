@@ -4,6 +4,10 @@
 - Date : 2026-12-19
 - Décideur : Zayani-amine
 
+## Decision
+
+Voir le contexte et le choix ci-dessous.
+
 ## Contexte
 
 L'image `python:3.12-slim` du Lab 4 embarque un shell, apt et des paquets Debian inutiles :
