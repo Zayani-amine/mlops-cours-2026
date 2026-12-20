@@ -31,3 +31,16 @@ canary puis promotion (`make check-m6` 18/18). Stack Prometheus/Grafana/Pushgate
 Alloy, CronJob Evidently, analyse de canary par les métriques (`make check-m7` 15/15).
 Gouvernance : image durcie sans shell, Fairlearn, SHAP, Model Card, ESO (`make check-m8`
 29/29). Prochaines étapes : Lab 9 (RAG) et capstone.
+
+## S5 — 2026-12-19 — Lab 9 (RAG)
+
+Code du RAG extrait et versionn dans rag/ (config, ingestion, chane LCEL, guardrails,
+valuateur Ragas, API et tracing). Golden set porte 28 questions dont deux ajoutees sur le seuil
+et les alias MLflow. Ollama, Qdrant et Phoenix n'ont pas pu etre lances (disque hote plein,
+telechargements d'images interrupts) : le rapport documente cet etat sans inventir de metriques.
+
+## S6 — 2026-12-20 — Mini-projet et jalons
+
+Journal, ADR, dataset card et README du projet completes ; tags j0, j1 et j2 poses et pousses.
+Deux extensions fusionnees : ext/rag-projet et ext/monitoring-alerts. Pre-controle j2 au vert
+avec un seul auteur (AUTEURS_MIN=1, projet individuel). Prochaine etape : rapport et slides.
