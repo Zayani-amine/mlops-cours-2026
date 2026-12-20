@@ -1,37 +1,33 @@
-# Journal de bord du binôme
+# Journal de bord
 
-<!--
-Mode d'emploi (à garder en tête du fichier) :
-- Une entrée par séance (et par session de travail importante hors séance), la plus récente en bas.
-- 3 à 5 lignes : qui a piloté, ce qui a été fait, ce qui a bloqué ou ce qui a été appris,
-  la prochaine étape. Pas de roman : c'est un outil de pilotage, pas un rapport.
-- Titre d'entrée au format exact « ## S<n> — AAAA-MM-JJ — <sujet> » (date réelle) :
-  le pré-contrôle de rendu (make check-m10) compte les entrées datées.
-- Liez les PR, issues et ADR (#12, docs/adr/0003-...). Les problèmes non résolus restent
-  visibles : c'est précisément ce qui aide l'enseignant à vous débloquer.
-- L'entrée d'exemple ci-dessous (date AAAA-MM-JJ) n'est pas comptée ; supprimez-la
-  quand vous aurez écrit la vôtre.
--->
+**Binôme :** Zayani-amine (travail individuel) · **Repo :** https://github.com/Zayani-amine/mlops-cours-2026
+**Dataset :** german-credit (fil rouge, licence pédagogique UCI 522) · **Extensions :** rag-projet (Lab 9), monitoring-alerts (Lab 7)
 
-**Binôme :** [À compléter : @pseudo-github-1 (Prénom Nom), @pseudo-github-2 (Prénom Nom)]
-**Repo :** [À compléter : https://github.com/VOTRE_USER/mlops-cours-2026]
-**Dataset :** [À compléter : german-credit (fil rouge) ou nom du dataset validé + lien de l'issue]
-**Extensions :** [À compléter à la S8 : @pseudo-1 → ext/<nom> · @pseudo-2 → ext/<nom>]
+## S1 — 2026-12-08 — Socle et versioning
 
-## S0 — AAAA-MM-JJ — Exemple d'entrée (à supprimer)
+Mise en place du cluster kind, du registry local et des port-forwards (`make up`, `make pf`).
+Dataset german-credit versionné par DVC sur SeaweedFS, premier entraînement loggé dans MLflow
+et promotion du modèle `scoring-model@champion` (seuil métier 0,3182). `make check-m1` vert.
+Prochaine étape : orchestrer l'entraînement.
 
-- **Pilote / copilote :** @alice / @bob
-- **Fait :** Lab 1 étapes 1 à 5 ; `dvc push` OK ; premier run MLflow dans l'expérience `scoring` (#3).
-- **Bloqué / appris :** `dvc push` refusé (identifiants absents de `.dvc/config.local`, corrigé).
-- **Prochaine étape :** Bob pilote le Lab 1 étapes 6-8 ; ouvrir l'ADR 0001 (métrique de promotion).
+## S2 — 2026-12-08 — Pipelines et validation
 
-<!-- Vos entrées commencent ici. Modèle :
+Pipelines Kubeflow et DAG Airflow mis en place (`make check-m2` 19/19), puis gates de
+validation ajoutés : Great Expectations, Evidently, tests comportementaux (`make check-m3`
+20/20). Le drift détecté bloque le run : c'est le point de départ du ré-entraînement continu.
+Prochaine étape : packaging du modèle.
 
-## S1 — AAAA-MM-JJ — Lab 0 : setup
+## S3 — 2026-12-08 — Packaging et serving
 
-- **Pilote / copilote :**
-- **Fait :**
-- **Bloqué / appris :**
-- **Prochaine étape :**
+Export ONNX vérifié (écart 8,7·10⁻⁸), API FastAPI générique depuis `dataset.yaml`, image
+ Docker multi-stage non-root (< 500 Mo), benchmark ×76, variante BentoML et scans
+ (`make check-m4` 16/16). Déploiement KServe avec autoscaling KPA, canary 90/10 promu
+ (`make check-m5` 14/14). Prochaine étape : CI/CD.
 
--->
+## S4 — 2026-12-19 — CI/CD/CT et monitoring
+
+GitHub Actions + Argo CD + webhook CT : dérive 15 % → run KFP réussi → champion v16 →
+canary puis promotion (`make check-m6` 18/18). Stack Prometheus/Grafana/Pushgateway/Loki/
+Alloy, CronJob Evidently, analyse de canary par les métriques (`make check-m7` 15/15).
+Gouvernance : image durcie sans shell, Fairlearn, SHAP, Model Card, ESO (`make check-m8`
+29/29). Prochaines étapes : Lab 9 (RAG) et capstone.

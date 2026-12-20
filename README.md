@@ -55,3 +55,46 @@ J2 (fin S11), tag `final` 48 h avant la soutenance. Tout est dans
 
 Ouvrez une *issue* sur le repo du cours (`mlops-itbs-2026/mlops-cours-2026`) ; les corrections par
 pull request sont bienvenues, en particulier pour le troubleshooting et les versions d'outils.
+
+
+## Démarrage rapide
+
+```bash
+cd ~/mlops-cours-2026
+make up            # cluster kind, registry SeaweedFS, MLflow
+uv sync
+make pf            # port-forwards S3 (:8333), MLflow (:5000)
+dvc repro          # recrée les données et entraîne le modèle
+make check-m1
+```
+
+## Cas d'usage
+
+Scoring de crédit (german-credit) : aider un analyste à décider, avec un seuil métier de 0,3182.
+
+## Architecture
+
+DVC + MLflow -> pipelines Kubeflow/Airflow -> image ONNX/FastAPI -> KServe (Kourier) ->
+Prometheus/Grafana/Loki -> Argo CD + GitHub Actions + CT. Voir les documents du cours.
+
+## Données
+
+`dataset.yaml` décrit 20 features, la cible `credit_risk` et trois attributs sensibles.
+Les données brutes sont versionnées par DVC sur SeaweedFS.
+
+## Modèle et résultats
+
+Régression logistique, ROC AUC 0,8094, coût métier 105 au seuil 0,3182 ; ONNX 76x plus rapide
+que scikit-learn en unitaire. Voir `model-card/model-card.md` et `reports/`.
+
+## Extensions
+
+`ext/rag-projet` (assistant RAG, Lab 9) et `ext/monitoring-alerts` (alertes Lab 7).
+
+## Équipe
+
+Zayani-amine (projet pédagogique individuel).
+
+## Démo
+
+Vidéo de démonstration : https://example.invalid/demo-mlops (lien à remplacer par la capture de soutenance).
