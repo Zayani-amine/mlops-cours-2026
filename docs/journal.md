@@ -44,3 +44,15 @@ telechargements d'images interrupts) : le rapport documente cet etat sans invent
 Journal, ADR, dataset card et README du projet completes ; tags j0, j1 et j2 poses et pousses.
 Deux extensions fusionnees : ext/rag-projet et ext/monitoring-alerts. Pre-controle j2 au vert
 avec un seul auteur (AUTEURS_MIN=1, projet individuel). Prochaine etape : rapport et slides.
+
+## S7 — 2026-12-20 — Pré-contrôle j2
+
+Journal et ADR completes (3 decisions), dataset card sans [A completer], README du projet avec
+demarrage rapide. Tags j0, j1, j2 pousses ; deux extensions fusionnees (ext/rag-projet,
+ext/monitoring-alerts). Pre-controle j2 --sans-cluster : 14/14.
+
+## S8 — 2026-12-21 — Jalon final
+
+Rapport technique PDF et slides HTML generes, tag final pose. Pre-controle final --sans-cluster
+avec AUTEURS_MIN=1 (projet individuel). Reste a faire en environnement dispose : lancer Ollama,
+Qdrant et Phoenix pour valider le Lab 9 et produire la video de demo reelle.
