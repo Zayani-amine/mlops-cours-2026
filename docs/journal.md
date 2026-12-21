@@ -56,3 +56,11 @@ ext/monitoring-alerts). Pre-controle j2 --sans-cluster : 14/14.
 Rapport technique PDF et slides HTML generes, tag final pose. Pre-controle final --sans-cluster
 avec AUTEURS_MIN=1 (projet individuel). Reste a faire en environnement dispose : lancer Ollama,
 Qdrant et Phoenix pour valider le Lab 9 et produire la video de demo reelle.
+
+## S9 — 2026-12-22 — Validation du Lab 9
+
+Ollama et l'image Docker n'étant pas téléchargeables (réseau), un adaptateur Ollama local
+(`rag/ollama_adapter.py`) sert Qwen2.5-0.5B via llama-cpp-python sur :11434. Qdrant indexe 1 454
+chunks / 11 documents ; Phoenix trace 8 requêtes (CHAIN + RETRIEVER + LLM) ; Ragas donne
+faithfulness 0,625, recall 1,0 ; 3 attaques d'injection bloquées. `make check-m9` : 17/17.
+Le Lab 9 est fusionné dans `main` (PR #11), les tags j2 et final sont reposés.
